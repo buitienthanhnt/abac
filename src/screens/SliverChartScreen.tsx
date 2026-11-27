@@ -1,9 +1,9 @@
 /* eslint-disable react-native/no-inline-styles */
 import React, { useMemo, useState } from "react";
 import SliverChart from "../components/SliverChart";
-import { useSliverChartData, useSliverPercent } from "../hook/useSliverData";
+import { useSliverChartData, useSliverPercent } from "../hooks/useSliverData";
 import { StyleProp, StyleSheet, Text, TextStyle, TouchableOpacity, useWindowDimensions, View, ViewStyle } from "react-native";
-import { formatCurrency } from "../until/formatApexChartData";
+import { formatCurrency } from "../untils/formatApexChartData";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { TabBar, TabView } from 'react-native-tab-view';
 

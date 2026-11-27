@@ -48,20 +48,32 @@ export const SettingScreen: FunctionComponent<any> = () => {
 
       <View style={styles.contentView}>
         <TouchableOpacity style={styles.navigateBtn} onPress={() => {
+          // @ts-ignore
           navigation.navigate('StockPage');
         }}>
           <Text style={styles.navigateBtnLabel}>Dss kho</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.navigateBtn} onPress={() => {
+          // @ts-ignore
           navigation.navigate('LodePage');
         }}>
           <Text style={styles.navigateBtnLabel}>Xổ số miền bắc</Text>
         </TouchableOpacity>
+
+        <TouchableOpacity style={styles.navigateBtn} onPress={() => {
+          // @ts-ignore
+          navigation.navigate('EcomPage');
+        }}>
+          <Text style={styles.navigateBtnLabel}>E-commerce</Text>
+        </TouchableOpacity>
+
         <TouchableOpacity style={styles.navigateBtn} onLongPress={onLogin}>
           <Text style={styles.authLabel}>{isLogin ? 'Xin chào' : 'Đăng nhập'}</Text>
         </TouchableOpacity>
       </View>
-      <Button variant="filled" onPress={() => handlePress(appUrl)}>Cập nhật</Button>
+      <Button variant="filled" onPress={() => handlePress(appUrl)}>
+        <Text>Cập nhật</Text>
+      </Button>
     </View>
   )
 }

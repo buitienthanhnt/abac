@@ -1,5 +1,5 @@
 import { Alert, Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native"
-import useLocalStorage from "../hook/useLocalStorage";
+import useLocalStorage from "../hooks/useLocalStorage";
 import { useCallback, useEffect, useState } from "react";
 import { Dropdown } from 'react-native-element-dropdown';
 

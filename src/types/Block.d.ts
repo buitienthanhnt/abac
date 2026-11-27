@@ -20,4 +20,5 @@ export interface BlockType {
   };
   type: 'block' | 'area';
   items: ItemType[] | null;
+  group_id: number;
 };

@@ -113,6 +113,7 @@ const CaculateItem = ({ item, removeActivity, index }: ItemProps) => {
   const navigation = useNavigation();
 
   const openDetail = useCallback(() => {
+    // @ts-ignore
     navigation.navigate('ActivityDetailPage', {
       activity: item
     });

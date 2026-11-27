@@ -1,5 +1,5 @@
 import { Alert, FlatList, Text, TouchableOpacity, useWindowDimensions, View } from "react-native"
-import useLode from "../hook/useLode";
+import useLode from "../hooks/useLode";
 import React, { useMemo, useState } from "react";
 import * as htmlparser2 from 'htmlparser2';
 // import render from 'dom-serializer'; // Đi kèm với htmlparser2 để chuyển ngược dom thành string

@@ -25,6 +25,9 @@ import Animated, {
 import TextRecognition from 'react-native-text-recognition';
 import { launchImageLibrary } from "react-native-image-picker";
 import { SafeAreaView } from "react-native-safe-area-context";
+// import { blockList as blockData } from "../data/blockList";
+import _ from 'lodash';
+import { TabView } from "react-native-tab-view";
 
 // const appUrl = 'https://play.google.com/store/apps/details?id=com.abac';
 const storage = createAsyncStorage(DATABASE_ENUM.LOCAL_STORAGE);
@@ -33,10 +36,18 @@ const AnimatedTouchableOpacity = Animated.createAnimatedComponent(TouchableOpaci
 
 const StockScreen: FunctionComponent<any> = () => {
   const isDarkMode = useColorScheme() === 'dark';
-   const { width, height } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
+  const [index, setIndex] = useState(0);
 
   const navigation = useNavigation();
   const [blockList, setBlockList] = useState<BlockType[]>([]);
+  const blockGroup = _.groupBy(blockList, 'group_id');
+
+  const [group, setGroup] = useState<any[]>([]);
+
+  const routes = useMemo(() => {
+    return group.length ? group : [];
+  }, [group])
   const [screen, setScreen] = useState(null);
   const [forcus, setForcus] = useState<string>('');
   const [search, setSearch] = useState<string>('');
@@ -79,6 +90,12 @@ const StockScreen: FunctionComponent<any> = () => {
   const initBlockList = useCallback(() => {
     get(ref(db, '/blockList')).then(snapshot => {
       setBlockList(snapshot.val());
+    });
+  }, [])
+
+  const initGroup = useCallback(() => {
+    get(ref(db, '/group')).then(snapshot => {
+      setGroup(snapshot.val());
     });
   }, [])
 
@@ -125,18 +142,23 @@ const StockScreen: FunctionComponent<any> = () => {
     const result = blockList.filter(block =>
       block?.items?.some(item => !!item && searchArr.filter((word) => word.length > 2).some(search => item?.item_model.toLowerCase().includes(search?.toLowerCase()) || search?.toLowerCase().includes(item?.item_model.toLowerCase())))
     );
+    if (result.length) {
+      const firstTab = result[0]?.group_id;
+      setIndex(routes.findIndex(item => item?.id === firstTab));
+    }
     return result.map(block => {
       return block.key;
     });
-  }, [search, blockList])
+  }, [search, blockList, routes])
 
   const forcusBlock = blockList.length ? blockList.find(item => item?.key === forcus) : null;
 
   useEffect(() => {
     checkLogin();
     initBlockList();
+    initGroup();
     initScreen();
-  }, [checkLogin, initBlockList, initScreen])
+  }, [checkLogin, initBlockList, initGroup, initScreen])
 
   useLayoutEffect(() => {
     // Tìm Stack cha (chính là Tab Navigator) và ẩn style đi
@@ -171,7 +193,7 @@ const StockScreen: FunctionComponent<any> = () => {
     };
   }, []);
 
-  if (blockList.length === 0) {
+  if (blockList.length === 0 || group.length === 0) {
     return (
       <View style={styles.nonContainer} />
     )
@@ -199,16 +221,32 @@ const StockScreen: FunctionComponent<any> = () => {
             })}
           </View>
           }
-          {blockList.length > 0 && blockList.map((item, index) => {
-            return <StockItem
-              key={index}
-              block={item}
-              onFocus={setForcus}
-              initScreen={screen}
-              isFocus={forcus === item?.key}
-              selected={search.length < 3 ? 0 : searchResult.includes(item?.key) ? 1 : 2} />
-          })}
+          {blockGroup && <TabView
+            navigationState={{ index, routes }}
+            // Sử dụng renderTabBar để tùy chỉnh màu sắc thanh tab
+            renderTabBar={props => (null)}
+            renderScene={
+              ({ route }) => {
+                return (
+                  <View key={route.id}>
+                    {blockGroup[route.id]?.map((item, index) => {
+                      return <StockItem
+                        key={index}
+                        block={item}
+                        onFocus={setForcus}
+                        initScreen={screen}
+                        isFocus={forcus === item?.key}
+                        selected={search.length < 3 ? 0 : searchResult.includes(item?.key) ? 1 : 2} />
+                    })}
+                  </View>
+                )
+              }
+            }
+            onIndexChange={setIndex}
+            initialLayout={{ width: width, height: height }}
+          />}
           <Animated.View style={[styles.funContainer, animatedStyles]} >
+            {group && <Text style={{ fontSize: 16, fontWeight: 'bold', textTransform: 'uppercase' }}>{group[index]?.name} {" "}</Text>}
             {isShowBtn && <AnimatedTouchableOpacity
               entering={FadeIn.duration(600)}
               exiting={FadeOut.duration(300)}

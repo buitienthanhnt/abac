@@ -4,7 +4,7 @@ import { FlatList, Image, Pressable, StyleSheet, TextInput, TouchableOpacity, us
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import useLocalStorage from "../hook/useLocalStorage";
+import useLocalStorage from "../hooks/useLocalStorage";
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 
 // image bank avatar:  https://qr.sepay.vn/assets/img/banklogo/VCB.png?v=20260603220157
@@ -66,7 +66,6 @@ const HomeScreen = () => {
             value={item}
             onRemove={onRemveItem}
           />}
-          line
         />
       </View>
     </View>

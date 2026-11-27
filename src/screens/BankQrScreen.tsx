@@ -1,12 +1,12 @@
 import Clipboard from "@react-native-clipboard/clipboard";
 import { useCallback, useState } from "react";
-import { Alert, Image, StyleSheet, TextInput, TouchableOpacity, View } from "react-native"
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Alert, Image, StyleSheet, TextInput, TouchableOpacity, View } from "react-native";
+// @ts-ignore
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
 const BankQrScreen = ({ route }) => {
   const value = route?.params?.value;
-  const [amount, setAmount] = useState<number>(route?.params?.amount || 0);
+  const [amount, setAmount] = useState<number>(route?.params?.amount || null);
   const [des, setDes] = useState(route?.params?.des || '');
 
   const onCopyImage = useCallback(async () => {

@@ -1,7 +1,7 @@
 import React, { useRef, } from 'react';
 import {StyleSheet, Text, View,} from 'react-native';
 import { WebView } from 'react-native-webview';
-import {formatApexChartData, formatCurrency} from '../until/formatApexChartData';
+import {formatApexChartData, formatCurrency} from '../untils/formatApexChartData';
 
 const getApexChartHtml = (chartOptions: any, title = '') => {
 

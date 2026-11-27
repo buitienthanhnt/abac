@@ -5,6 +5,7 @@ import { DATABASE_ENUM } from "../enum/database";
 const storage = createAsyncStorage(DATABASE_ENUM.LOCAL_STORAGE);
 
 const useLocalStorage = (key: string, isJson: boolean) => {
+  
   const [value, setValue] = React.useState<string | null | Record<string, unknown>[]>(null);
 
   /**
@@ -28,7 +29,8 @@ const useLocalStorage = (key: string, isJson: boolean) => {
     } else {
       await storage.setItem(key, newValue as string);
     }
-  }, [isJson, key])
+    getData();
+  }, [getData, isJson, key])
 
   /**
    * khởi tạo dữ liệu từ local storage
