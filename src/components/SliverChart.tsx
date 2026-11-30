@@ -1,7 +1,8 @@
 import React, { useRef, } from 'react';
-import {StyleSheet, Text, View,} from 'react-native';
+import { StyleSheet, Text, View, } from 'react-native';
 import { WebView } from 'react-native-webview';
-import {formatApexChartData, formatCurrency} from '../untils/formatApexChartData';
+import { formatApexChartData, formatCurrency, formatPhuquyBeData } from '../untils/formatApexChartData';
+import { maxBy, minBy } from 'lodash';
 
 const getApexChartHtml = (chartOptions: any, title = '') => {
 
@@ -125,39 +126,45 @@ export default function SliverChart({ chartData, chartTitle }: { chartData: any,
     }
   };
 
-  if (!chartData || chartData.Dates === undefined) {
+  const maxSellPrice = maxBy(chartData.BAC.pricePointInfoList, 'priceOut').priceOut;
+  const minSellPrice = minBy(chartData.BAC.pricePointInfoList, 'priceOut').priceOut;
+
+  const maxByPrice = maxBy(chartData.BAC.pricePointInfoList, 'priceIn').priceIn;
+  const minBuyPrice = minBy(chartData.BAC.pricePointInfoList, 'priceIn').priceIn;
+
+  if (!chartData || chartData.BAC === undefined) {
     return null;
   }
 
   return (
     <View style={styles.container}>
-			<View style={{
-				display: 'flex',
-				padding: 10,
-				margin: 5,
-				rowGap: 10,
-				backgroundColor: '#e8e1f0',
-				borderRadius: 8,
-			}}>
-				{chartData && chartData?.LastSellPrices &&
-					<View>
-						<Text style={styles.maxPriceContent}>Bán ra cao nhất: {formatCurrency(Math.max(...chartData.LastSellPrices))}</Text>
-						<Text style={styles.minPriceContent}>Bán ra thấp nhất : {formatCurrency(Math.min(...chartData.LastSellPrices))}</Text>
-					</View>
-				}
-				{chartData && chartData?.LastBuyPrices &&
-					<View>
-						<Text style={[styles.maxPriceContent, {color: 'red'}]}>Mua vào cao nhất: {formatCurrency(Math.max(...chartData.LastBuyPrices))}</Text>
-						<Text style={styles.minPriceContent}>Mua vào thấp nhất: {formatCurrency(Math.min(...chartData.LastBuyPrices))}</Text>
-					</View>
-				}
-			</View>
+      <View style={{
+        display: 'flex',
+        padding: 10,
+        margin: 5,
+        rowGap: 10,
+        backgroundColor: '#e8e1f0',
+        borderRadius: 8,
+      }}>
+        {chartData &&
+          <View>
+            <Text style={styles.maxPriceContent}>Bán ra cao nhất: {formatCurrency(maxSellPrice)}</Text>
+            <Text style={styles.minPriceContent}>Bán ra thấp nhất : {formatCurrency(minSellPrice)}</Text>
+          </View>
+        }
+        {chartData &&
+          <View>
+            <Text style={[styles.maxPriceContent, { color: 'red' }]}>Mua vào cao nhất: {formatCurrency(maxByPrice)}</Text>
+            <Text style={styles.minPriceContent}>Mua vào thấp nhất: {formatCurrency(minBuyPrice)}</Text>
+          </View>
+        }
+      </View>
       {/* Khu vực chứa Biểu đồ */}
       <View style={styles.chartContainer}>
         {chartData && <WebView
           ref={webViewRef}
           originWhitelist={['*']}
-          source={{ html: getApexChartHtml(formatApexChartData(chartData), chartTitle) }}
+          source={{ html: getApexChartHtml(formatPhuquyBeData(chartData.BAC.pricePointInfoList), chartTitle) }}
           javaScriptEnabled={true}
           domStorageEnabled={true}
         // 1. Bơm toàn bộ mã nguồn file apexcharts.min.js vào WebView trước
@@ -182,16 +189,16 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginVertical: 15,
   },
-	minPriceContent: {
-		fontWeight: 'bold',
-		fontSize: 18,
-		// color: 'red'
-	},
-	maxPriceContent: {
-		fontWeight: 'bold',
-		fontSize: 18,
-		color: 'green',
-	},
+  minPriceContent: {
+    fontWeight: 'bold',
+    fontSize: 18,
+    // color: 'red'
+  },
+  maxPriceContent: {
+    fontWeight: 'bold',
+    fontSize: 18,
+    color: 'green',
+  },
   chartContainer: {
     height: 480, // Định hình chiều cao cố định cho vùng chứa biểu đồ
   },

@@ -1,5 +1,5 @@
 export const formatApexChartData = (data: { Type: string, Dates: string[], LastBuyPrices: number[], LastSellPrices: number[] }) => {
-  const { Type, Dates, LastBuyPrices, LastSellPrices } = data;
+  const { Dates, LastBuyPrices, LastSellPrices } = data;
   if (!Dates) {
     return [
       {
@@ -14,7 +14,7 @@ export const formatApexChartData = (data: { Type: string, Dates: string[], LastB
   }
   // Lưu ý là chữ: "Z" cần được viết hoa nếu không nó sẽ trả về NaN
   // return Dates.map((date, index) => [new Date(date + 'z').getTime(), LastBuyPrices[index]/1000]);
-  const sellData = Dates.map((date, index) => [new Date( !date.includes('T') ? date : date + 'Z').getTime(), LastSellPrices[index] / 1000]);
+  const sellData = Dates.map((date, index) => [new Date(!date.includes('T') ? date : date + 'Z').getTime(), LastSellPrices[index] / 1000]);
   const buyData = Dates.map((date, index) => [new Date(!date.includes('T') ? date : date + 'Z').getTime(), LastBuyPrices[index] / 1000]);
 
   return [
@@ -29,6 +29,26 @@ export const formatApexChartData = (data: { Type: string, Dates: string[], LastB
   ];
 }
 
+export const formatPhuquyBeData = (data: { lastUpdate: string, priceOut: number, priceIn: number }[]) => {
+  const sellData: any[] = []; const buyData: any[] = [];
+
+  data.forEach(element => {
+    const date = element.lastUpdate;
+    sellData.push([new Date(!date.includes('T') ? date : date + 'Z').getTime(), element.priceOut / 1000]);
+    buyData.push([new Date(!date.includes('T') ? date : date + 'Z').getTime(), element.priceIn / 1000]);
+  });
+
+  return [
+    {
+      name: 'Giá Bán ra',
+      data: sellData
+    },
+    {
+      name: 'Giá Mua vào',
+      data: buyData
+    },
+  ];
+}
 export const formatCurrency = (price: number, currency?: string): string => {
   const giaTri = Math.abs(price);
   const ty = Math.floor(giaTri / 1000000000);

@@ -246,7 +246,7 @@ const ShippingDetail = ({ invoids, time }: { invoids: InvoidType[], time: string
         <Text className="text-md font-semibold text-red-600">Viettel Post còn: </Text>
         <TextInput
           className="border rounded-md text-sm p-1 px-4 w-12 font-bold"
-          value={vtp.toString()}
+          value={vtp?.toString()}
           keyboardType="number-pad"
           onChangeText={value => onSaveVtp(Number(value))}
         />
@@ -255,12 +255,12 @@ const ShippingDetail = ({ invoids, time }: { invoids: InvoidType[], time: string
         <Text className="text-md font-semibold text-green-500">Giao hàng nhanh còn:</Text>
         <TextInput
           className="border rounded-md text-sm p-1 px-4 w-12 font-bold"
-          value={ghn.toString()}
+          value={ghn?.toString()}
           keyboardType="number-pad"
           onChangeText={value => onSaveGhn(Number(value))}
         />
       </View>
-      <Text className="text-md font-bold text-orange-600">Shopee express còn: {saved - vtp - ghn}</Text>
+      <Text className="text-md font-bold text-orange-600">Shopee express còn: {saved - (vtp || 0) - (ghn || 0)}</Text>
     </View>
   )
 }

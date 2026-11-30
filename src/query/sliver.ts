@@ -1,20 +1,19 @@
 import axios from "axios"
-import { giabac } from "../network/url";
+import { giabac, phuquybac } from "../network/url";
 
-export const fetchSliverChartData = async (days: number, type = 'L') => {
+export const fetchSliverChartData = async (days: number | string, type = 1) => {
   // try {
   //   // 1. Thực hiện gọi API bằng fetch gốc
-  //   const response = await fetch(`${giabac}/SilverInfo/GetGoldPriceChartFromSQLData?type=${type}&days=${days}`, {
-  //     method: 'GET',
-  //     headers: {
-  //       'Accept': 'application/json',
-  //       'Content-Type': 'application/json',
-  //       // Giả lập trình duyệt di động để tránh bị server chặn header mặc định
-  //       'User-Agent': 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
-  //     },
-  //   });
-
-  //   console.log('====>', response);
+  // const response = await fetch(`${giabac}/SilverInfo/GetGoldPriceChartFromSQLData?type=${type}&days=${days}`, {
+  //   method: 'GET',
+  //   headers: {
+  //     'Accept': 'application/json',
+  //     'Content-Type': 'application/json',
+  //     // Giả lập trình duyệt di động để tránh bị server chặn header mặc định
+  //     'User-Agent': 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
+  //   },
+  // });
+  // console.log('====>', response);
 
 
   //   // 2. Fetch không tự throw lỗi khi status != 200, ta phải tự bắt
@@ -36,15 +35,22 @@ export const fetchSliverChartData = async (days: number, type = 'L') => {
 
   try {
     // https://fake-json-api.mock.beeceptor.com/users
-    const response = await axios.get(`${giabac}/SilverInfo/GetGoldPriceChartFromSQLData`, {
+    const response = await axios.get(phuquybac, {
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+        'sec-fetch-site': 'same-site',
+        // Giả lập trình duyệt di động để tránh bị server chặn header mặc định
+        'User-Agent': 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
+      },
       params: {
         type: type,
-        days: days,
+        duration: days,
       }
     });
-    const data = JSON.parse(response.data);
-    return data;
-  } catch (error) {
+
+    return response.data;
+  } catch (error: any) {
     if (error.response) {
       // Server có phản hồi nhưng trả về mã lỗi (Ví dụ: 403, 500)
       console.error("Lỗi từ Server:", error.response.status, error.response.data);

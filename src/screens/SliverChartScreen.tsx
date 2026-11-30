@@ -1,7 +1,7 @@
 /* eslint-disable react-native/no-inline-styles */
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import SliverChart from "../components/SliverChart";
-import { useSliverChartData, useSliverPercent } from "../hooks/useSliverData";
+import { useSliverChartData } from "../hooks/useSliverData";
 import { StyleProp, StyleSheet, Text, TextStyle, TouchableOpacity, useWindowDimensions, View, ViewStyle } from "react-native";
 import { formatCurrency } from "../untils/formatApexChartData";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -16,39 +16,45 @@ const routes = [
 const SliverChartScreen = () => {
   const layout = useWindowDimensions();
 
-  const [type, setType] = useState<'L' | 'C' | 'KG'>('L');
+  // const [type, setType] = useState<'L' | 'C' | 'KG'>('L');
+  const [type, setType] = useState<1 | 2 | 3>(1);
   const [index, setIndex] = React.useState(0);
 
-  const { data: sevenDayData } = useSliverChartData(7, type);
-  const { data: thirtyDayData, } = useSliverChartData(30, type);
-  const { data: onDayData, } = useSliverChartData(1, type);
-  const { data: sliverPrercent } = useSliverPercent(1);
-  const { data: sliverSevenPrercent } = useSliverPercent(7);
-  const { data: sliverThirtyPrercent } = useSliverPercent(30);
+  const { data: onDayData, } = useSliverChartData('1D', type);
+  const { data: sevenDayData } = useSliverChartData('7D', type);
+  const { data: thirtyDayData, } = useSliverChartData('1M', type);
 
 
   const economicData = useMemo(() => {
-    if (!onDayData || !onDayData.Dates) {
+    if (!onDayData || !onDayData.data) {
       return null;
     }
-    const sellPrice = Math.round(onDayData.LastSellPrices[onDayData.LastSellPrices.length - 1] / 1000);
-    const buyPrice = Math.round(onDayData.LastBuyPrices[onDayData.LastBuyPrices.length - 1] / 1000);
+    const lastValue = onDayData.data.BAC.pricePointInfoList;
+    const sellPrice = Math.round(lastValue[lastValue.length - 1].priceOut / 1000);
+    const buyPrice = Math.round(lastValue[lastValue.length - 1].priceIn / 1000);
     return {
       sellPrice,
       buyPrice,
-      profit: sellPrice - buyPrice
+      profit: sellPrice - buyPrice,
+      // changeRate: onDayData.data.BAC.changeRate,
     };
   }, [onDayData])
 
+  const changeRateValue = useCallback((value: any) => {
+    return value?.data.BAC.changeRate || null;
+  }, [])
+
+  // return null;
+
   return <SafeAreaView style={{ flex: 1, paddingVertical: 5 }}>
     <View style={styles.viewType}>
-      <TouchableOpacity style={[btnStyle(type, 'L')]} onPress={() => setType('L')}>
+      <TouchableOpacity style={[btnStyle(type, 1)]} onPress={() => setType(1)}>
         <Text style={styles.btnTitle}>L</Text>
       </TouchableOpacity>
-      <TouchableOpacity style={[btnStyle(type, 'C')]} onPress={() => setType('C')}>
+      <TouchableOpacity style={[btnStyle(type, 2)]} onPress={() => setType(2)}>
         <Text style={styles.btnTitle}>C</Text>
       </TouchableOpacity>
-      <TouchableOpacity style={[btnStyle(type, 'KG')]} onPress={() => setType('KG')}>
+      <TouchableOpacity style={[btnStyle(type, 3)]} onPress={() => setType(3)}>
         <Text style={styles.btnTitle}>KG</Text>
       </TouchableOpacity>
     </View>
@@ -73,44 +79,72 @@ const SliverChartScreen = () => {
             case 'onday':
               return (<View key="1" style={styles.pageItemStyle}>
                 {onDayData && <View style={styles.economicType}>
-                  <Text style={[styles.economicTitlte, { color: 'red' }]}>Giá mua vào: {formatCurrency((economicData?.buyPrice || 0) * 1000, `vnđ/${type === 'L' ? 'Lượng' : type === 'C' ? 'Chỉ' : 'Kilogram'}`)} </Text>
-                  <Text style={[styles.economicTitlte, { color: 'green' }]}>Giá bán ra: {formatCurrency((economicData?.sellPrice || 0) * 1000, `vnđ/${type === 'L' ? 'Lượng' : type === 'C' ? 'Chỉ' : 'Kilogram'}`)}</Text>
-                  <Text style={styles.economicTitlte}>Chênh lệch: {formatCurrency((economicData?.profit || 0) * 1000 || 0, `vnđ/${type === 'L' ? 'Lượng' : type === 'C' ? 'Chỉ' : 'Kilogram'}`)}</Text>
+                  <Text style={[styles.economicTitlte, { color: 'red' }]}>Giá mua vào: {formatCurrency((economicData?.buyPrice || 0) * 1000, `vnđ/${type === 1 ? 'Lượng' : type === 2 ? 'Chỉ' : 'Kilogram'}`)} </Text>
+                  <Text style={[styles.economicTitlte, { color: 'green' }]}>Giá bán ra: {formatCurrency((economicData?.sellPrice || 0) * 1000, `vnđ/${type === 1 ? 'Lượng' : type === 2 ? 'Chỉ' : 'Kilogram'}`)}</Text>
+                  <Text style={styles.economicTitlte}>Chênh lệch: {formatCurrency((economicData?.profit || 0) * 1000 || 0, `vnđ/${type === 1 ? 'Lượng' : type === 2 ? 'Chỉ' : 'Kilogram'}`)}</Text>
                 </View>}
-                {sliverPrercent &&
-                  <Text style={percentTitleStyle(sliverPrercent)}>
-                    {getStyleByRegex(sliverPrercent, 'fs-3') === '#008c72' ? '+' : '-'} {getContentByRegex(sliverPrercent, 'fs-3')}
+                {onDayData &&
+                  <Text style={{
+                    fontSize: 20,
+                    fontWeight: 'bold',
+                    paddingHorizontal: 10,
+                    paddingVertical: 5,
+                    width: '100%',
+                    textAlign: 'right',
+                    color: changeRateValue(onDayData) > 0 ? 'green' : 'red',
+                  }}>
+                    {changeRateValue(onDayData) > 0 ? '+' : ''} {changeRateValue(onDayData)}
                   </Text>
                 }
 
-                <SliverChart
-                  chartData={onDayData}
-                  chartTitle={`Biến động giá bạc trong ngày(nghìn vnđ/${type === 'L' ? 'Lượng' : type === 'C' ? 'Chỉ' : 'Kilogram'})`}
+                {
+                  onDayData &&<SliverChart
+                  chartData={onDayData.data}
+                  chartTitle={`Biến động giá bạc trong ngày(nghìn vnđ/${type === 1 ? 'Lượng' : type === 2 ? 'Chỉ' : 'Kilogram'})`}
                 />
+                }
               </View>);
             case 'sevendays':
               return <View key="2" style={styles.pageItemStyle}>
-                {sliverSevenPrercent &&
-                  <Text style={percentTitleStyle(sliverSevenPrercent)}>
-                    {getStyleByRegex(sliverSevenPrercent, 'fs-3') === '#008c72' ? '+' : '-'} {getContentByRegex(sliverSevenPrercent, 'fs-3')}
+                {sevenDayData &&
+                  <Text style={{
+                    fontSize: 20,
+                    fontWeight: 'bold',
+                    paddingHorizontal: 10,
+                    paddingVertical: 5,
+                    width: '100%',
+                    textAlign: 'right',
+                    color: changeRateValue(sevenDayData) > 0 ? 'green' : 'red',
+                  }}>
+                    {changeRateValue(sevenDayData) > 0 ? '+' : ''} {changeRateValue(sevenDayData)}
                   </Text>
                 }
-                <SliverChart
-                  chartData={sevenDayData}
-                  chartTitle={`Biến động giá bạc trong 7 ngày(nghìn vnđ/${type === 'L' ? 'Lượng' : type === 'C' ? 'Chỉ' : 'Kilogram'})`}
-                />
+                {sevenDayData &&<SliverChart
+                  chartData={sevenDayData.data}
+                  chartTitle={`Biến động giá bạc trong 7 ngày(nghìn vnđ/${type === 1 ? 'Lượng' : type === 2 ? 'Chỉ' : 'Kilogram'})`}
+                />}
               </View>;
             case 'thirtydays':
               return (<View key="3" style={styles.pageItemStyle}>
-                {sliverThirtyPrercent &&
-                  <Text style={percentTitleStyle(sliverThirtyPrercent)}>
-                    {getStyleByRegex(sliverThirtyPrercent, 'fs-3') === '#008c72' ? '+' : '-'} {getContentByRegex(sliverThirtyPrercent, 'fs-3')}
+                {thirtyDayData &&
+                  <Text style={{
+                    fontSize: 20,
+                    fontWeight: 'bold',
+                    paddingHorizontal: 10,
+                    paddingVertical: 5,
+                    width: '100%',
+                    textAlign: 'right',
+                    color: changeRateValue(thirtyDayData) > 0 ? 'green' : 'red',
+                  }}>
+                    {changeRateValue(thirtyDayData) > 0 ? '+' : ''} {changeRateValue(thirtyDayData)}
                   </Text>
                 }
-                <SliverChart
-                  chartData={thirtyDayData}
-                  chartTitle={`Biến động giá bạc trong 30 ngày(nghìn vnđ/${type === 'L' ? 'Lượng' : type === 'C' ? 'Chỉ' : 'Kilogram'})`}
+                {thirtyDayData &&
+                  <SliverChart
+                  chartData={thirtyDayData.data}
+                  chartTitle={`Biến động giá bạc trong 30 ngày(nghìn vnđ/${type === 1 ? 'Lượng' : type === 2 ? 'Chỉ' : 'Kilogram'})`}
                 />
+                }
               </View>)
             default:
               return null;
@@ -164,7 +198,7 @@ const styles = StyleSheet.create({
   },
 });
 
-const btnStyle = (type: string, activeType: string): StyleProp<ViewStyle> => ({
+const btnStyle = (type: number, activeType: number): StyleProp<ViewStyle> => ({
   backgroundColor: type === activeType ? '#8492e0ff' : 'white',
   borderWidth: 1,
   borderColor: '#4bbae6ff',

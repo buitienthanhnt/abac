@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { fetchSliverChartData, fetchSliverPercentData } from "../query/sliver"
 
-export const useSliverChartData = (dates = 7, type = 'L') => {
+export const useSliverChartData = (dates: string| number, type = 1) => {
   const query = useQuery({
     queryKey: ['sliver-chart', dates, type], queryFn: () => {
       return fetchSliverChartData(dates, type);

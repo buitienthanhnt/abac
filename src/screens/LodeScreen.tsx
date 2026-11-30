@@ -18,6 +18,18 @@ const routes = [
   { key: 'allRandom', title: 'Gộp đề xuất' },
 ];
 
+const chooseType = { // sum=100
+  min: 20,
+  popular: 40,
+  max: 40,
+};
+
+const chooseSuggest = { // sum=70
+  min: 10,
+  popular: 30,
+  max: 30,
+};
+
 const onCopy = (items: ItemLode[]) => {
   const value = items.map(item => item.key < 10 ? `0${item.key}` : item.key.toString()).join(' ');
   Clipboard.setString(value);
@@ -86,13 +98,13 @@ const LodeScreen = () => {
     }
     const r = refresh;
     const sortedData = parseHtmlValue;
-    const min365 = sortedData.slice(0, 30);
-    const populator365 = sortedData.slice(30, 70);
-    const max365 = sortedData.slice(70, 100);
+    const min365 = sortedData.slice(0, chooseType.min);
+    const populator365 = sortedData.slice(30, chooseType.min+chooseType.popular);
+    const max365 = sortedData.slice(chooseType.min+chooseType.popular, 100);
 
-    const randomMin = _.sortBy(_.sampleSize(min365, 20), 'key');
-    const randomPopulator = _.sortBy(_.sampleSize(populator365, 30), 'key');
-    const randomMax = _.sortBy(_.sampleSize(max365, 20), 'key');
+    const randomMin = _.sortBy(_.sampleSize(min365, chooseSuggest.min), 'key');
+    const randomPopulator = _.sortBy(_.sampleSize(populator365, chooseSuggest.popular), 'key');
+    const randomMax = _.sortBy(_.sampleSize(max365, chooseSuggest.max), 'key');
     const allRandom = _.sortBy([...randomMin, ...randomPopulator, ...randomMax], 'key');
     return {
       randomMin,
@@ -124,9 +136,9 @@ const LodeScreen = () => {
           switch (route.key) {
             case 'dashboard':
               return (<View style={{ padding: 4, gap: 10, }}>
-                {dbData?.randomMin && <GroupView items={dbData.randomMin} type="min" title={'Nhóm xuất hiện ít:'} />}
-                {dbData?.randomPopulator && <GroupView items={dbData.randomPopulator} type="populator" title={'Nhóm xuất hiện trung bình:'} />}
-                {dbData?.randomMax && <GroupView items={dbData.randomMax} type="max" title={'Nhóm xuất hiện nhiều:'} />}
+                {dbData?.randomMin && <GroupView items={dbData.randomMin} type="min" title={`Nhóm xuất hiện ít: ${chooseSuggest.min}/${chooseType.min}`} />}
+                {dbData?.randomPopulator && <GroupView items={dbData.randomPopulator} type="populator" title={`Nhóm xuất hiện trung bình: ${chooseSuggest.popular}/${chooseType.popular}`} />}
+                {dbData?.randomMax && <GroupView items={dbData.randomMax} type="max" title={`Nhóm xuất hiện nhiều: ${chooseSuggest.max}/${chooseType.max}`} />}
                 <TouchableOpacity onLongPress={() => setRefresh(r => r + 1)} style={{ padding: 10, paddingHorizontal: 20, alignItems: 'center', backgroundColor: '#adb1dfff', borderRadius: 8 }}>
                   <Ionicons name="refresh" size={24} color="white" />
                 </TouchableOpacity>
