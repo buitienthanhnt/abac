@@ -128,3 +128,101 @@ Lưu ý khi dùng yarn để giữ bản vá
 • Đừng xóa file yarn.lock. File yarn.lock sẽ tự động khóa chặt phiên bản cũ của react-native-text-recognition mỗi khi bạn hoặc đồng đội chạy lệnh yarn (tương đương yarn install).
 • Build lại app nếu sửa file native. Nếu bạn sửa code trong thư mục android/ hoặc ios/ bên trong node_modules/react-native-text-recognition/, hãy chạy lại yarn android hoặc yarn ios để cập nhật phần native.
 Bạn chạy lệnh yarn add -D patch-package postinstall-postinstall ở Bước 1 có thành công không, hay terminal có báo thêm lỗi nào khác?
+
+
+
+# ====================== Nếu gặp lỗi(khi chạy yarn install ):  =========================================================
+Applying patches...
+
+**ERROR** Failed to apply patch for package react-native-text-recognition at path
+  
+    node_modules/react-native-text-recognition
+
+  This error was caused because patch-package cannot apply the following patch file:
+
+    patches/react-native-text-recognition+1.0.2.patch
+
+  Try removing node_modules and trying again. If that doesn't work, maybe there was
+  an accidental change made to the patch file? Try recreating it by manually
+  editing the appropriate files and running:
+  
+    patch-package react-native-text-recognition
+  
+  If that doesn't work, then it's a bug in patch-package, so please submit a bug
+  report. Thanks!
+
+    https://github.com/ds300/patch-package/issues
+    
+
+---
+patch-package finished with 1 error(s).
+
+# thì do:
+# file patch:
+diff --git a/node_modules/react-native-text-recognition/.npmignore b/node_modules/react-native-text-recognition/.gitignore
+similarity index 100%
+rename from node_modules/react-native-text-recognition/.npmignore
+rename to node_modules/react-native-text-recognition/.gitignore
+diff --git a/node_modules/react-native-text-recognition/android/build.gradle b/node_modules/react-native-text-recognition/android/build.gradle
+index b76e895..5c02a97 100644
+--- a/node_modules/react-native-text-recognition/android/build.gradle
++++ b/node_modules/react-native-text-recognition/android/build.gradle
+@@ -2,7 +2,7 @@ buildscript {
+     if (project == rootProject) {
+         repositories {
+             google()
+-            jcenter()
++            mavenCentral()
+         }
+ 
+         dependencies {
+@@ -49,7 +49,7 @@ repositories {
+         url("$rootDir/../node_modules/react-native/android")
+     }
+     google()
+-    jcenter()
++    // jcenter()
+     mavenCentral()
+ }
+
+ # Tìm ra nguyên nhân chính xác 100% rồi! Lỗi nằm ở 4 dòng đầu tiên trong tệp patch của bạn:
+ <!-- diff --git a/node_modules/react-native-text-recognition/.npmignore b/node_modules/react-native-text-recognition/.gitignore
+similarity index 100%
+rename from node_modules/react-native-text-recognition/.npmignore
+rename to node_modules/react-native-text-recognition/.gitignore -->
+
+# Tại sao lại bị lỗi này?
+
+• Khi gói react-native-text-recognition được xuất bản lên npm, hệ thống tự động đổi tên tệp .gitignore thành .npmignore.
+• Khi bạn chạy lệnh patch-package trên máy Windows của mình, nó quét thư mục và vô tình ghi nhận việc đổi tên .npmignore thành .gitignore vào tệp patch.
+• Tuy nhiên, khi Yarn cài đặt lại gói từ đầu và chạy patch-package, tệp .gitignore hoặc .npmignore không khớp trạng thái nên patch-package từ chối áp dụng toàn bộ tệp patch.
+
+# Cách khắc phục dứt điểm (Chỉ mất 10 giây)
+
+# Bạn chỉ cần xóa bỏ 4 dòng đầu tiên liên quan đến .npmignore / .gitignore đi là xong!
+• Bước 1: Mở tệp patches/react-native-text-recognition+1.0.2.patch.
+• Bước 2: Xóa toàn bộ nội dung cũ và thay thế bằng đoạn mã sạch dưới đây:
+
+diff --git a/node_modules/react-native-text-recognition/android/build.gradle b/node_modules/react-native-text-recognition/android/build.gradle
+index b76e895..5c02a97 100644
+--- a/node_modules/react-native-text-recognition/android/build.gradle
++++ b/node_modules/react-native-text-recognition/android/build.gradle
+@@ -2,7 +2,7 @@ buildscript {
+     if (project == rootProject) {
+         repositories {
+             google()
+-            jcenter()
++            mavenCentral()
+         }
+ 
+         dependencies {
+@@ -49,7 +49,7 @@ repositories {
+         url("$rootDir/../node_modules/react-native/android")
+     }
+     google()
+-    jcenter()
++    // jcenter()
+     mavenCentral()
+ }
+Hãy thận trọng khi sử dụng mã.
+# • Bước 3: Lưu tệp lại (đảm bảo góc dưới bên phải VS Code vẫn đang là LF) và chạy thử lệnh yarn patch-package trong Terminal. Lỗi sẽ biến mất hoàn toàn!

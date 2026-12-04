@@ -1,7 +1,7 @@
-diff --git a/node_modules/react-native-text-recognition/.npmignore b/node_modules/react-native-text-recognition/.gitignore
-similarity index 100%
-rename from node_modules/react-native-text-recognition/.npmignore
-rename to node_modules/react-native-text-recognition/.gitignore
+# diff --git a/node_modules/react-native-text-recognition/.npmignore b/node_modules/react-native-text-recognition/.gitignore
+# similarity index 100%
+# rename from node_modules/react-native-text-recognition/.npmignore
+# rename to node_modules/react-native-text-recognition/.gitignore
 diff --git a/node_modules/react-native-text-recognition/android/build.gradle b/node_modules/react-native-text-recognition/android/build.gradle
 index b76e895..5c02a97 100644
 --- a/node_modules/react-native-text-recognition/android/build.gradle
